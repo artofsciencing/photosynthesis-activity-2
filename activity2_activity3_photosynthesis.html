@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photosynthesis Activities 2 & 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1923;--surface:#1a2535;--card:#1e2d40;
+  --green:#22c55e;--amber:#f59e0b;--blue:#38bdf8;--purple:#a78bfa;
+  --red:#f87171;--text:#e2e8f0;--muted:#94a3b8;--border:#2e3f55;
+  --act2:#f59e0b;--act3:#22c55e;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3,.snum{font-family:'Syne',sans-serif}
+
+#app{max-width:920px;margin:0 auto;padding:20px 16px 50px}
+
+/* TOP BAR */
+.topbar{text-align:center;padding:20px 0 12px}
+.topbar h1{font-size:22px;color:var(--blue);letter-spacing:-0.4px}
+.topbar p{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ACTIVITY SWITCHER */
+.act-switcher{display:flex;gap:8px;margin-top:16px}
+.act-btn{flex:1;padding:12px 16px;border-radius:12px;border:2px solid var(--border);background:transparent;cursor:pointer;transition:all .25s;text-align:center}
+.act-btn .abn{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px}
+.act-btn .absub{font-size:11px;color:var(--muted)}
+.act-btn.act2.active{border-color:var(--act2);background:rgba(245,158,11,.1)}
+.act-btn.act2.active .abn{color:var(--act2)}
+.act-btn.act3.active{border-color:var(--act3);background:rgba(34,197,94,.1)}
+.act-btn.act3.active .abn{color:var(--act3)}
+.act-btn.act2:not(.active) .abn{color:var(--muted)}
+.act-btn.act3:not(.active) .abn{color:var(--muted)}
+
+/* XP BAR */
+.xp-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 16px;margin-top:14px}
+.xp-row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.xp-lbl{font-size:11px;color:var(--muted);flex-shrink:0}
+.xp-track{flex:1;background:rgba(46,63,85,.8);border-radius:20px;height:7px;overflow:hidden}
+.xp-fill{height:7px;border-radius:20px;width:0%;transition:width .7s ease;background:linear-gradient(90deg,var(--blue),var(--green))}
+.xp-num{font-size:12px;font-family:'Syne',sans-serif;font-weight:700;color:var(--blue);min-width:56px;text-align:right}
+
+/* STEP TABS */
+.step-tabs{display:flex;gap:6px;margin:16px 0 0;overflow-x:auto;padding-bottom:4px}
+.step-tabs::-webkit-scrollbar{height:3px}.step-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.stab{flex:0 0 auto;padding:6px 15px;border-radius:20px;font-size:12px;font-family:'Syne',sans-serif;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.stab.active2{background:var(--act2);border-color:var(--act2);color:#000}
+.stab.active3{background:var(--act3);border-color:var(--act3);color:#000}
+.stab.done{border-color:var(--green);color:var(--green)}
+.stab.locked{opacity:.35;cursor:not-allowed}
+
+/* CARD */
+.sim-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-top:14px}
+.step-info{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.snum{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#000}
+.snum2{background:var(--act2)}.snum3{background:var(--act3)}
+.stitle{font-size:16px;font-weight:700}
+.stitle2{color:var(--act2)}.stitle3{color:var(--act3)}
+.sdesc{font-size:13px;color:var(--muted);line-height:1.7;margin:8px 0 14px}
+.caution{font-size:12px;color:var(--amber);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:9px 13px;line-height:1.6;margin-bottom:12px}
+
+canvas{display:block;border-radius:12px;background:#0a1420;border:1px solid var(--border);width:100%}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:8px;font-size:13px;font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn2{background:var(--act2);color:#000}.btn2:hover{filter:brightness(1.1)}.btn2:disabled{opacity:.35;cursor:not-allowed}
+.btn3{background:var(--act3);color:#000}.btn3:hover{filter:brightness(1.08)}.btn3:disabled{opacity:.35;cursor:not-allowed}
+.btng{background:var(--green);color:#000}.btng:hover{filter:brightness(1.05)}
+.act-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+
+/* QUIZ */
+.obs-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
+.obs-box h3{font-size:12px;font-weight:600;color:var(--amber);margin-bottom:10px}
+.obs-q{font-size:13px;color:var(--text);margin-bottom:12px;line-height:1.6}
+.obs-opts{display:flex;flex-direction:column;gap:6px}
+.oopt{padding:9px 14px;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;text-align:left;transition:all .2s}
+.oopt:hover:not(:disabled){border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.06)}
+.oopt.correct{border-color:var(--green)!important;background:rgba(34,197,94,.1)!important;color:var(--green)!important}
+.oopt.wrong{border-color:var(--red)!important;background:rgba(248,113,113,.08)!important;color:var(--red)!important}
+.feedback{font-size:13px;margin-top:11px;padding:11px 14px;border-radius:8px;line-height:1.6}
+.fbok{background:rgba(34,197,94,.1);border:1px solid var(--green);color:var(--green)}
+.fbno{background:rgba(248,113,113,.08);border:1px solid var(--red);color:var(--red)}
+
+/* COMPLETE */
+.done-banner{border-radius:14px;padding:26px;text-align:center;margin-top:18px}
+.done-banner2{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(239,68,68,.08));border:1px solid var(--act2)}
+.done-banner3{background:linear-gradient(135deg,rgba(34,197,94,.1),rgba(56,189,248,.08));border:1px solid var(--act3)}
+.done-banner h2{font-size:20px;margin-bottom:8px}
+.done-banner p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+.badge{display:inline-block;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;padding:4px 14px;border-radius:20px;margin:10px 0 6px;color:#000}
+.badge2{background:var(--act2)}.badge3{background:var(--act3)}
+.cpill{display:inline-block;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.4);color:var(--purple);font-size:12px;padding:4px 12px;border-radius:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <h1>🌿 Photosynthesis — Interactive Lab</h1>
+    <p>CBSE Grade 7 · Chapter: Nutrition in Plants</p>
+  </div>
+
+  <div class="act-switcher">
+    <button class="act-btn act2 active" id="btnAct2" onclick="switchAct(2)">
+      <div class="abn">☀️ Activity 2</div>
+      <div class="absub">Sunlight is necessary for photosynthesis</div>
+    </button>
+    <button class="act-btn act3" id="btnAct3" onclick="switchAct(3)">
+      <div class="abn">🍃 Activity 3</div>
+      <div class="absub">Chlorophyll is essential for photosynthesis</div>
+    </button>
+  </div>
+
+  <div class="xp-wrap">
+    <div class="xp-row">
+      <span class="xp-lbl">⚡ XP</span>
+      <div class="xp-track"><div class="xp-fill" id="xpBar"></div></div>
+      <span class="xp-num" id="xpNum">0 / 100</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)" id="xpSteps"></div>
+  </div>
+
+  <div class="step-tabs" id="stepTabs"></div>
+  <div id="stepContent"></div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const ACT2 = {
+  n:2, cls:'2', accent:'#f59e0b', btnCls:'btn2', numCls:'snum2', titleCls:'stitle2', tabActive:'active2',
+  doneCls:'done-banner2', badgeCls:'badge2', badgeIcon:'☀️', badgeLabel:'Sun Explorer',
+  conclusion:'Sunlight is ESSENTIAL for photosynthesis. Parts of the leaf not exposed to sunlight (covered by foil) cannot make starch.',
+  pill:'Sunlight → Photosynthesis → Starch → Blue-black with iodine ✓',
+  steps:[
+    {
+      label:'Destarching', title:'Step 1 — Destarch the plant',
+      desc:'Place a potted plant in a dark cupboard for 2–3 days. In the dark, the plant cannot photosynthesise, so all stored starch in the leaves gets used up. This ensures that any starch found later is freshly made — not pre-existing.',
+      drawFn:'drawDark', animFn:'animDark', btnLabel:'Keep in Dark →',
+      q:{
+        t:'Why is the plant kept in the dark for 2–3 days before starting the experiment?',
+        o:['To make the leaves softer and easier to handle','To remove all existing starch so any starch found later is freshly produced','To kill the plant so it stops absorbing sunlight','To cause the leaves to turn yellow'],
+        c:1,
+        ok:'✅ Correct! We destarch the leaves so that any starch detected later is only from photosynthesis that takes place during the experiment — not leftover starch.',
+        no:'❌ Not quite. We keep the plant in the dark to use up all existing starch, so any starch we find later is definitely freshly made during the experiment.'
+      }, xp:20
+    },
+    {
+      label:'Foil Cover', title:'Step 2 — Cover part of the leaf with foil',
+      desc:'Select a healthy leaf while it is still attached to the plant. Cut a stencil shape from aluminium foil and cover part of the leaf with it. Fix the foil securely so no light reaches the covered area.',
+      drawFn:'drawFoil', animFn:'animFoil', btnLabel:'Apply Foil →',
+      q:{
+        t:'What is the purpose of covering only PART of the leaf with the foil stencil?',
+        o:['To make the leaf look decorative','To create two zones — one that gets light and one that does not, for direct comparison','To protect the entire leaf from insects','To prevent moisture loss from the leaf'],
+        c:1,
+        ok:'✅ Correct! Covering only part of the leaf creates a natural control. We can directly compare the covered (no light) and uncovered (light exposed) regions on the same leaf.',
+        no:'❌ The foil creates two zones on the same leaf — one with light, one without. This lets us compare results directly without needing a separate leaf.'
+      }, xp:20
+    },
+    {
+      label:'Sunlight', title:'Step 3 — Expose the plant to sunlight',
+      desc:'Place the plant with the foil-covered leaf in bright sunlight for 5–6 hours. The uncovered part of the leaf receives sunlight and can photosynthesise, producing starch. The foil-covered part remains in the dark and cannot make starch.',
+      drawFn:'drawSun', animFn:'animSun', btnLabel:'Place in Sunlight →',
+      q:{
+        t:'While the plant is in sunlight, what is happening in the uncovered part of the leaf?',
+        o:['Nothing — the leaf needs to be detached first','Photosynthesis occurs, producing glucose which is stored as starch','The leaf absorbs water through its surface','The foil heats the leaf to speed up starch breakdown'],
+        c:1,
+        ok:'✅ Correct! The uncovered part receives sunlight and performs photosynthesis. Glucose produced is converted to and stored as starch.',
+        no:'❌ The uncovered part gets sunlight, so it performs photosynthesis. The glucose made is quickly converted to starch and stored in the leaf cells.'
+      }, xp:20
+    },
+    {
+      label:'Iodine Test', title:'Step 4 — Pluck & test the leaf with iodine',
+      desc:'Pluck the leaf. Remove the foil. Decolourise it in boiling alcohol (water bath), wash it, then spread it on a white tile. Add iodine solution and observe the colour change carefully.',
+      drawFn:'drawFoilIodine', animFn:'animFoilIodine', btnLabel:'Apply Iodine →',
+      q:{
+        t:'After the iodine test, what colour pattern do you expect to see on the leaf?',
+        o:['The entire leaf turns blue-black uniformly','The foil-covered area turns blue-black, the uncovered area stays brown','The uncovered area turns blue-black, the foil-covered area stays brown/orange','No colour change anywhere on the leaf'],
+        c:2,
+        ok:'✅ Correct! Only the part exposed to sunlight made starch → turns blue-black. The foil-covered part had no sunlight → no starch → stays brown with iodine.',
+        no:'❌ Iodine turns blue-black only where starch is present. Starch is made only where sunlight reached. The foil-covered area had no light → no starch → stays brown.'
+      }, xp:20
+    },
+    {
+      label:'Conclusion', title:'Step 5 — Draw the conclusion',
+      desc:'The leaf clearly shows two distinct zones. The uncovered part (which received sunlight) is blue-black — starch is present. The covered part (no sunlight) remains brown — no starch. This proves that sunlight is necessary for photosynthesis.',
+      drawFn:'drawFoilResult', animFn:'animFoilResult', btnLabel:null,
+      q:{
+        t:'What does this experiment conclusively prove?',
+        o:['That iodine is needed for photosynthesis','That only green leaves can perform photosynthesis','That sunlight is a necessary raw material for photosynthesis','That water is the only requirement for making starch'],
+        c:2,
+        ok:'✅ Excellent! The foil-stencil experiment proves that sunlight is essential for photosynthesis. Without sunlight, no starch is made — even in a healthy green leaf.',
+        no:'❌ The key conclusion is about sunlight: since only the sunlight-exposed parts made starch, we can conclude that sunlight is essential for photosynthesis.'
+      }, xp:20
+    }
+  ]
+};
+
+const ACT3 = {
+  n:3, cls:'3', accent:'#22c55e', btnCls:'btn3', numCls:'snum3', titleCls:'stitle3', tabActive:'active3',
+  doneCls:'done-banner3', badgeCls:'badge3', badgeIcon:'🍃', badgeLabel:'Chlorophyll Champion',
+  conclusion:'Chlorophyll is ESSENTIAL for photosynthesis. White (non-green) parts of variegated leaves lack chlorophyll and cannot produce starch.',
+  pill:'Chlorophyll + Sunlight → Photosynthesis → Starch → Blue-black ✓',
+  steps:[
+    {
+      label:'Variegated Leaf', title:'Step 1 — Select a variegated leaf',
+      desc:'Choose a plant with variegated leaves — leaves that have patches of both green and white/pale colour (e.g., Money Plant, Croton). Trace or photograph the leaf carefully and mark which parts are green and which are white before the experiment.',
+      drawFn:'drawVariLeaf', animFn:'animVariLeaf', btnLabel:'Trace the Leaf →',
+      q:{
+        t:'Why do we choose a variegated leaf (with green and white patches) for this experiment?',
+        o:['Variegated leaves are more attractive to look at','The two-coloured regions act as built-in controls — green has chlorophyll, white does not','Variegated leaves contain more water for the alcohol test','White patches help iodine absorb faster'],
+        c:1,
+        ok:'✅ Correct! Variegated leaves are perfect for this experiment because both green (has chlorophyll) and white (no chlorophyll) regions exist on the same leaf, allowing direct comparison.',
+        no:'❌ The key reason is scientific: the same leaf has two types of regions — green patches with chlorophyll and white patches without. They serve as natural controls for each other.'
+      }, xp:20
+    },
+    {
+      label:'Destarch', title:'Step 2 — Destarch the plant',
+      desc:'Keep the plant in a dark place for 2–3 days to remove all existing starch from the leaves, just as in Activity 2. This ensures the results are not affected by pre-existing starch.',
+      drawFn:'drawDark3', animFn:'animDark3', btnLabel:'Destarch →',
+      q:{
+        t:'We keep this plant in the dark too. Which step from Activity 2 is this similar to and why?',
+        o:['Step 4 — iodine test, because we need to remove colour first','Step 1 — destarching, because we must remove existing starch before starting','Step 3 — sunlight exposure, because darkness is the opposite of sunlight','Step 2 — foil covering, because darkness blocks light like foil'],
+        c:1,
+        ok:'✅ Correct! This is identical to Step 1 of Activity 2. Both experiments need a clean slate — all pre-existing starch must be removed before we start.',
+        no:'❌ This is the destarching step (Step 1 in Activity 2). We always remove existing starch first, otherwise we cannot tell if starch came from fresh photosynthesis or was already there.'
+      }, xp:20
+    },
+    {
+      label:'Sunlight', title:'Step 3 — Expose to sunlight',
+      desc:'Now place the plant in bright sunlight for 5–6 hours. The green parts of the leaf have chlorophyll and will photosynthesise. The white parts lack chlorophyll and will NOT be able to photosynthesise, even though they receive the same sunlight.',
+      drawFn:'drawSun3', animFn:'animSun3', btnLabel:'Place in Sunlight →',
+      q:{
+        t:'Both the green and white parts of the leaf receive sunlight equally. What is different about them?',
+        o:['White parts receive more sunlight as they are brighter','Green parts have chlorophyll to trap sunlight; white parts do not — so only green parts photosynthesise','White parts have starch stored already; green parts do not','Green parts absorb CO₂ while white parts absorb water'],
+        c:1,
+        ok:'✅ Correct! The presence of chlorophyll (the green pigment) is the key difference. Chlorophyll traps solar energy for photosynthesis. White parts lack it, so even sunlight cannot trigger photosynthesis there.',
+        no:'❌ Both parts get sunlight — but only green parts have chlorophyll to trap and use that sunlight for photosynthesis. White parts have no chlorophyll, so they cannot photosynthesise.'
+      }, xp:20
+    },
+    {
+      label:'Bleach & Test', title:'Step 4 — Bleach with alcohol and test with iodine',
+      desc:'Pluck the leaf. Place it in a test tube with alcohol in a boiling water bath. The alcohol dissolves the green chlorophyll. Wash the pale leaf in water, spread it on a white tile, and add iodine solution.',
+      drawFn:'drawVarBleach', animFn:'animVarBleach', btnLabel:'Bleach & Add Iodine →',
+      q:{
+        t:'After bleaching and adding iodine, what colour pattern will appear on the previously variegated leaf?',
+        o:['The entire leaf turns blue-black','Only the originally white patches turn blue-black','Only the originally green patches turn blue-black','No colour change on any part of the leaf'],
+        c:2,
+        ok:'✅ Correct! Only the green patches (which had chlorophyll and could photosynthesise) made starch → those turn blue-black. The white patches had no chlorophyll → no photosynthesis → no starch → stay brown.',
+        no:'❌ Iodine reveals starch. Only the green parts had chlorophyll → only they could photosynthesise → only they made starch → only those parts turn blue-black.'
+      }, xp:20
+    },
+    {
+      label:'Conclusion', title:'Step 5 — Conclusion',
+      desc:'The iodine pattern exactly mirrors the original green patches of the leaf. Green areas (had chlorophyll) → blue-black (starch present). White areas (no chlorophyll) → brown (no starch). This proves that chlorophyll is essential for photosynthesis.',
+      drawFn:'drawVarResult', animFn:'animVarResult', btnLabel:null,
+      q:{
+        t:'What is the conclusion of Activity 3?',
+        o:['Both green and white parts of leaves perform photosynthesis equally','Sunlight alone is sufficient for photosynthesis without chlorophyll','Chlorophyll is essential for photosynthesis — without it, starch cannot be produced even in sunlight','Only variegated leaves can perform photosynthesis'],
+        c:2,
+        ok:'✅ Brilliant! Activity 3 proves that chlorophyll is an essential requirement for photosynthesis. Even with sunlight and CO₂ available, without chlorophyll, a leaf cannot make starch.',
+        no:'❌ The conclusion is that chlorophyll is essential for photosynthesis. White patches had sunlight and CO₂ but no chlorophyll — and they made no starch, proving chlorophyll is necessary.'
+      }, xp:20
+    }
+  ]
+};
+
+// ===================== STATE =====================
+let curAct = 2;
+let state = {
+  2: { cur:0, xp:0, animated:Array(5).fill(false), done:Array(5).fill(false) },
+  3: { cur:0, xp:0, animated:Array(5).fill(false), done:Array(5).fill(false) }
+};
+
+function S(){ return state[curAct]; }
+function A(){ return curAct===2?ACT2:ACT3; }
+
+function switchAct(n){
+  curAct=n;
+  document.getElementById('btnAct2').className='act-btn act2'+(n===2?' active':'');
+  document.getElementById('btnAct3').className='act-btn act3'+(n===3?' active':'');
+  renderAll();
+}
+
+function renderAll(){ updateXP(); renderTabs(); renderStep(); }
+
+function updateXP(){
+  const v=S().xp;
+  document.getElementById('xpBar').style.width=v+'%';
+  document.getElementById('xpNum').textContent=v+' / 100';
+  const labels=A().steps.map(s=>s.label);
+  document.getElementById('xpSteps').innerHTML=labels.map(l=>`<span>${l}</span>`).join('');
+}
+
+function renderTabs(){
+  const ct=document.getElementById('stepTabs');
+  ct.innerHTML='';
+  const st=S(),ac=A();
+  ac.steps.forEach((s,i)=>{
+    const b=document.createElement('button');
+    let cls='stab';
+    if(i===st.cur) cls+=' '+ac.tabActive;
+    else if(st.done[i]) cls+=' done';
+    else if(i>st.cur) cls+=' locked';
+    b.className=cls; b.textContent=s.label; b.disabled=i>st.cur;
+    b.onclick=()=>{ if(i<=st.cur){st.cur=i;renderAll();} };
+    ct.appendChild(b);
+  });
+}
+
+function renderStep(){
+  const st=S(),ac=A(),s=ac.steps[st.cur];
+  const ct=document.getElementById('stepContent');
+  ct.innerHTML='';
+  const card=document.createElement('div');
+  card.className='sim-card';
+  card.innerHTML=`
+    <div class="step-info">
+      <div class="snum ${ac.numCls}">${st.cur+1}</div>
+      <div class="stitle ${ac.titleCls}">${s.title}</div>
+    </div>
+    <p class="sdesc">${s.desc}</p>
+  `;
+  const cvs=document.createElement('canvas');
+  cvs.width=860;cvs.height=260;cvs.id='labCvs';
+  card.appendChild(cvs);
+
+  const ar=document.createElement('div');
+  ar.className='act-row';ar.id='actRow';
+  if(s.btnLabel&&!st.animated[st.cur]){
+    const ab=document.createElement('button');
+    ab.className=`btn ${ac.btnCls}`;ab.id='animBtn';ab.textContent=s.btnLabel;
+    ab.onclick=()=>{
+      st.animated[st.cur]=true;ab.disabled=true;ab.textContent='Running…';
+      DRAWFNS[s.animFn](cvs);
+      setTimeout(()=>{ ab.textContent='✓ Done'; showQ(card,s,ac); },2500);
+    };
+    ar.appendChild(ab);
+  }
+  card.appendChild(ar);
+  ct.appendChild(card);
+  DRAWFNS[s.drawFn](cvs);
+  if(st.animated[st.cur]) showQ(card,s,ac);
+  if(st.cur===4&&st.done[4]) showComplete(ct,ac);
+}
+
+function showQ(card,s,ac){
+  if(document.getElementById('obsBox'))return;
+  const ob=document.createElement('div');ob.className='obs-box';ob.id='obsBox';
+  ob.innerHTML=`<h3>🔬 Observation Question</h3><p class="obs-q">${s.q.t}</p>`;
+  const opts=document.createElement('div');opts.className='obs-opts';
+  const st=S();
+  s.q.o.forEach((op,i)=>{
+    const b=document.createElement('button');b.className='oopt';b.textContent=op;
+    if(st.done[st.cur]){
+      b.disabled=true;
+      if(i===s.q.c)b.classList.add('correct');
+    }
+    b.onclick=()=>{
+      if(st.done[st.cur])return;
+      st.done[st.cur]=true;
+      const ok=(i===s.q.c);
+      opts.querySelectorAll('.oopt').forEach((btn,j)=>{
+        btn.disabled=true;
+        if(j===s.q.c)btn.classList.add('correct');
+        else if(j===i&&!ok)btn.classList.add('wrong');
+      });
+      const fb=document.createElement('div');
+      fb.className='feedback '+(ok?'fbok':'fbno');
+      fb.textContent=ok?s.q.ok:s.q.no;
+      ob.appendChild(fb);
+      if(ok){
+        st.xp+=s.xp;updateXP();
+        if(st.cur<4){
+          setTimeout(()=>{
+            const nb=document.createElement('button');nb.className='btn btng';
+            nb.textContent='Next Step →';
+            nb.onclick=()=>{ st.cur++;renderAll(); };
+            document.getElementById('actRow').appendChild(nb);
+          },600);
+        } else {
+          setTimeout(()=>showComplete(document.getElementById('stepContent'),ac),800);
+        }
+      }
+    };
+    opts.appendChild(b);
+  });
+  ob.appendChild(opts);card.appendChild(ob);
+}
+
+function showComplete(ct,ac){
+  if(document.getElementById('doneBanner'))return;
+  const b=document.createElement('div');b.id='doneBanner';b.className=`done-banner ${ac.doneCls}`;
+  b.innerHTML=`
+    <h2 style="color:${ac.accent}">${ac.badgeIcon} Activity ${ac.n} Complete!</h2>
+    <p>${ac.conclusion}</p>
+    <div class="badge ${ac.badgeCls}">${ac.badgeIcon} ${ac.badgeLabel} · 100 XP</div>
+    <div class="cpill">${ac.pill}</div>
+  `;
+  ct.appendChild(b);
+}
+
+// ===================== CANVAS =====================
+function C(c){return c.getContext('2d');}
+function G(ctx,W,H){
+  ctx.fillStyle='#0a1420';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(46,63,85,0.35)';ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+}
+function lbl(ctx,x,y,t,col='rgba(148,163,184,0.8)',sz=12){ctx.fillStyle=col;ctx.font=`${sz}px DM Sans`;ctx.fillText(t,x,y);}
+
+// --- Leaf drawing ---
+function drawVariegatedLeaf(ctx,cx,cy,scale,state){
+  // state: 'fresh','bleached','iodine'
+  ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+  // leaf outline
+  ctx.strokeStyle='rgba(148,163,184,0.3)';ctx.lineWidth=1.5/scale;
+  // green base
+  ctx.fillStyle=state==='fresh'?'#22c55e':state==='bleached'?'#e2e8f0':'#e2e8f0';
+  ctx.beginPath();ctx.ellipse(0,0,55,28,Math.PI/6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // white patches (3 irregular blobs)
+  const patches=[[-15,-8,18,11],[10,5,16,10],[-5,10,12,8]];
+  patches.forEach(([px,py,rx,ry])=>{
+    ctx.fillStyle=state==='fresh'?'#f1f5f9':state==='bleached'?'#e2e8f0':'#d1d5db';
+    ctx.beginPath();ctx.ellipse(px,py,rx,ry,Math.PI/8,0,Math.PI*2);ctx.fill();
+  });
+  // iodine overlay
+  if(state==='iodine'){
+    // green parts → blue-black
+    ctx.save();ctx.beginPath();ctx.ellipse(0,0,55,28,Math.PI/6,0,Math.PI*2);ctx.clip();
+    ctx.fillStyle='#2d0a6e';ctx.beginPath();ctx.ellipse(0,0,55,28,Math.PI/6,0,Math.PI*2);ctx.fill();
+    // white patches stay brown
+    patches.forEach(([px,py,rx,ry])=>{
+      ctx.fillStyle='#92400e';ctx.beginPath();ctx.ellipse(px,py,rx,ry,Math.PI/8,0,Math.PI*2);ctx.fill();
+    });
+    ctx.restore();
+  }
+  // midrib
+  ctx.beginPath();ctx.moveTo(-50,3);ctx.bezierCurveTo(-20,-5,20,-5,50,3);
+  ctx.strokeStyle='rgba(148,163,184,0.35)';ctx.lineWidth=1/scale;ctx.stroke();
+  ctx.restore();
+}
+
+function drawFoilLeaf(ctx,cx,cy,scale,foilPct,iodineState){
+  // iodineState: null, 'testing', 'result'
+  ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+  // leaf outline shape
+  ctx.fillStyle='#16a34a';ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.lineWidth=1.5/scale;
+  ctx.beginPath();ctx.ellipse(0,0,60,30,Math.PI/8,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  if(iodineState==='bleached'){ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.ellipse(0,0,60,30,Math.PI/8,0,Math.PI*2);ctx.fill();}
+  if(iodineState==='result'){
+    // right half (uncovered, had sunlight) → blue-black
+    ctx.save();ctx.beginPath();ctx.ellipse(0,0,60,30,Math.PI/8,0,Math.PI*2);ctx.clip();
+    ctx.fillStyle='#2d0a6e';ctx.fillRect(0,-35,65,70);
+    // left half (foil covered) → brown
+    ctx.fillStyle='#92400e';ctx.fillRect(-65,-35,65,70);
+    ctx.restore();
+  }
+
+  // foil stencil (left half)
+  if(foilPct>0 && iodineState!=='result'){
+    ctx.save();ctx.beginPath();ctx.ellipse(0,0,60,30,Math.PI/8,0,Math.PI*2);ctx.clip();
+    ctx.fillStyle=`rgba(156,163,175,${Math.min(0.85,foilPct*0.9)})`;
+    ctx.fillRect(-65,-35,65*foilPct,70);
+    ctx.restore();
+    // foil sheen lines
+    ctx.save();ctx.beginPath();ctx.ellipse(0,0,60,30,Math.PI/8,0,Math.PI*2);ctx.clip();
+    for(let lx=-60;lx<0;lx+=8){
+      ctx.strokeStyle=`rgba(220,220,220,${foilPct*0.3})`;ctx.lineWidth=0.8/scale;
+      ctx.beginPath();ctx.moveTo(lx,-30);ctx.lineTo(lx,30);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // midrib
+  ctx.beginPath();ctx.moveTo(-55,4);ctx.bezierCurveTo(-20,-4,20,-4,55,4);
+  ctx.strokeStyle='rgba(148,163,184,0.3)';ctx.lineWidth=0.8/scale;ctx.stroke();
+  ctx.restore();
+}
+
+function drawPot(ctx,x,y,leafCol){
+  // pot
+  ctx.fillStyle='#7c3d12';ctx.beginPath();ctx.moveTo(x-25,y);ctx.lineTo(x+25,y);ctx.lineTo(x+20,y+50);ctx.lineTo(x-20,y+50);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#6b3011';ctx.fillRect(x-28,y-5,56,8);ctx.strokeRect(x-28,y-5,56,8);
+  // stem
+  ctx.strokeStyle='#166534';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x,y-45);ctx.stroke();
+  // leaf on stem
+  ctx.fillStyle=leafCol||'#22c55e';ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.ellipse(x-10,y-55,22,13,Math.PI/3,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x+14,y-50,18,11,-Math.PI/4,0,Math.PI*2);ctx.fill();ctx.stroke();
+}
+
+function drawDarkRoom(ctx,W,H,lightPct){
+  G(ctx,W,H);
+  // dark overlay
+  const alpha=1-lightPct*0.9;
+  ctx.fillStyle=`rgba(0,0,0,${alpha})`;ctx.fillRect(0,0,W,H);
+  // cupboard outline
+  ctx.strokeStyle=`rgba(101,77,58,${0.7+lightPct*0.2})`;ctx.lineWidth=3;
+  ctx.strokeRect(W/2-90,20,180,210);
+  ctx.strokeStyle=`rgba(101,77,58,${0.5+lightPct*0.2})`;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(W/2,20);ctx.lineTo(W/2,230);ctx.stroke();
+  // door handles
+  ctx.fillStyle='#b45309';ctx.beginPath();ctx.arc(W/2+8,125,5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(W/2-8,125,5,0,Math.PI*2);ctx.fill();
+  drawPot(ctx,W/2,175,lightPct<0.5?'#14532d':'#22c55e');
+}
+
+function drawSunScene(ctx,W,H,intensity){
+  G(ctx,W,H);
+  // sun
+  const r=40+intensity*10;
+  ctx.fillStyle=`rgba(250,204,21,${0.15+intensity*0.6})`;ctx.beginPath();ctx.arc(W-80,60,r*1.6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=`rgba(250,204,21,${0.5+intensity*0.4})`;ctx.beginPath();ctx.arc(W-80,60,r,0,Math.PI*2);ctx.fill();
+  // rays
+  for(let a=0;a<Math.PI*2;a+=Math.PI/6){
+    ctx.strokeStyle=`rgba(250,204,21,${intensity*0.7})`;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(W-80+Math.cos(a)*(r+8),60+Math.sin(a)*(r+8));
+    ctx.lineTo(W-80+Math.cos(a)*(r+24),60+Math.sin(a)*(r+24));ctx.stroke();
+  }
+  drawPot(ctx,W/2-60,170);
+}
+
+function beaker(ctx,x,y,w,h,fill){
+  ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(x+10,y);ctx.lineTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w-10,y);ctx.fill();
+  ctx.strokeStyle='rgba(56,189,248,0.6)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x+10,y);ctx.lineTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w-10,y);ctx.stroke();
+}
+
+function bunsen(ctx,x,y,on,f){
+  ctx.fillStyle='#3a4455';ctx.fillRect(x-10,y-25,20,25);ctx.fillRect(x-14,y,28,8);
+  if(on){
+    const t=(f||0)*0.2;
+    ctx.fillStyle='rgba(251,146,60,0.9)';ctx.beginPath();ctx.ellipse(x,y-33+Math.sin(t)*3,8,18,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(250,204,21,0.8)';ctx.beginPath();ctx.ellipse(x,y-35,4,10,0,0,Math.PI*2);ctx.fill();
+  }
+}
+
+function testTube(ctx,x,y,fill){
+  const w=44,h=110;
+  ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h-w/2);ctx.arc(x+w/2,y+h-w/2,w/2,Math.PI,0);ctx.lineTo(x+w,y);ctx.fill();
+  ctx.strokeStyle='rgba(245,158,11,0.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h-w/2);ctx.arc(x+w/2,y+h-w/2,w/2,Math.PI,0);ctx.lineTo(x+w,y);ctx.stroke();
+}
+
+function iodineBottle(ctx,x,y){
+  ctx.fillStyle='rgba(91,33,182,0.85)';ctx.fillRect(x,y+16,30,56);
+  ctx.fillStyle='rgba(124,58,237,0.9)';ctx.fillRect(x+8,y+6,14,12);
+  ctx.strokeStyle='rgba(124,58,237,0.35)';ctx.lineWidth=1;ctx.strokeRect(x,y+16,30,56);
+  lbl(ctx,x-3,y+86,'Iodine','rgba(167,139,250,0.8)',10);
+}
+
+function tile(ctx,x,y,w,h){
+  ctx.fillStyle='rgba(241,245,249,0.07)';ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x+6,y);ctx.lineTo(x+w-6,y);ctx.arcTo(x+w,y,x+w,y+6,6);
+  ctx.lineTo(x+w,y+h-6);ctx.arcTo(x+w,y+h,x+w-6,y+h,6);
+  ctx.lineTo(x+6,y+h);ctx.arcTo(x,y+h,x,y+h-6,6);
+  ctx.lineTo(x,y+6);ctx.arcTo(x,y,x+6,y,6);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  lbl(ctx,x+5,y+13,'white tile','rgba(148,163,184,0.35)',10);
+}
+
+let rafs={};
+function stopR(k){if(rafs[k]){cancelAnimationFrame(rafs[k]);rafs[k]=null;}}
+
+// ===================== DRAW FNS =====================
+const DRAWFNS = {
+
+  // ----- ACT2 -----
+  drawDark(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    drawDarkRoom(ctx,W,H,0);
+    lbl(ctx,W/2-90,250,'Plant in dark cupboard for 2–3 days','rgba(148,163,184,0.7)',12);
+  },
+  animDark(cvs){
+    stopR('dk');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      drawDarkRoom(ctx,W,H,0);
+      // dark closing animation - darkness increases
+      ctx.fillStyle=`rgba(0,0,0,${Math.min(0.92,f*0.03)})`;ctx.fillRect(0,0,W,H);
+      if(f>40) lbl(ctx,W/2-85,250,'Stored starch gradually used up…','rgba(245,158,11,0.85)',12);
+      f++;if(f<80)rafs.dk=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawFoil(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    G(ctx,W,H);
+    drawFoilLeaf(ctx,W/2-60,H/2,2.2,0,null);
+    lbl(ctx,W/2+70,H/2-30,'← Green leaf (on plant)','rgba(148,163,184,0.8)',12);
+    lbl(ctx,W/2+70,H/2-10,'← Foil will cover left half','rgba(245,158,11,0.75)',12);
+    // foil sheet beside
+    ctx.fillStyle='rgba(156,163,175,0.6)';ctx.strokeStyle='rgba(209,213,219,0.5)';ctx.lineWidth=1;
+    ctx.fillRect(W-130,H/2-40,80,60);ctx.strokeRect(W-130,H/2-40,80,60);
+    // shine lines
+    for(let lx=W-125;lx<W-55;lx+=8){
+      ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=0.5;
+      ctx.beginPath();ctx.moveTo(lx,H/2-40);ctx.lineTo(lx,H/2+20);ctx.stroke();
+    }
+    lbl(ctx,W-130,H/2+32,'Aluminium foil stencil','rgba(156,163,175,0.7)',10);
+  },
+  animFoil(cvs){
+    stopR('fl');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      G(ctx,W,H);
+      const fpct=Math.min(1,f/40);
+      drawFoilLeaf(ctx,W/2-60,H/2,2.2,fpct,null);
+      if(f>30) lbl(ctx,W/2+70,H/2-10,'Left half covered with foil ✓','rgba(156,163,175,0.85)',12);
+      f++;if(f<75)rafs.fl=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawSun(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    drawSunScene(ctx,W,H,0.8);
+    drawFoilLeaf(ctx,W/2-60,H/2+20,2.0,1,null);
+    lbl(ctx,W/2+70,H/2+10,'Left (foil) → no light → no starch','rgba(156,163,175,0.8)',11);
+    lbl(ctx,W/2+70,H/2+28,'Right (open) → sunlight → starch!','rgba(34,197,94,0.85)',11);
+  },
+  animSun(cvs){
+    stopR('sn');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      const intensity=Math.min(1,f/50);
+      drawSunScene(ctx,W,H,intensity);
+      drawFoilLeaf(ctx,W/2-60,H/2+20,2.0,1,null);
+      if(f>40){
+        // photosynthesis glow on right half only
+        ctx.save();const lcx=W/2-60,lcy=H/2+20,sc=2.0;
+        ctx.translate(lcx,lcy);ctx.scale(sc,sc);
+        ctx.beginPath();ctx.ellipse(0,0,60,30,Math.PI/8,0,Math.PI*2);ctx.clip();
+        ctx.fillStyle=`rgba(34,197,94,${(f-40)*0.015})`;ctx.fillRect(0,-35,65,70);
+        ctx.restore();
+      }
+      if(f>55) lbl(ctx,W/2+70,H/2+28,'Photosynthesis occurring…','rgba(34,197,94,0.85)',11);
+      f++;if(f<90)rafs.sn=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawFoilIodine(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    G(ctx,W,H);
+    tile(ctx,80,80,220,110);
+    drawFoilLeaf(ctx,190,130,2.0,0,'bleached');
+    iodineBottle(ctx,W-130,80);
+    lbl(ctx,90,220,'Bleached leaf on white tile','rgba(148,163,184,0.7)',12);
+    lbl(ctx,W-145,168,'Apply iodine drops','rgba(167,139,250,0.8)',11);
+  },
+  animFoilIodine(cvs){
+    stopR('fi');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      G(ctx,W,H);
+      tile(ctx,80,80,220,110);
+      const t=Math.max(0,Math.min(1,(f-40)/30));
+      drawFoilLeaf(ctx,190,130,2.0,0,t>0.5?'result':'bleached');
+      iodineBottle(ctx,W-130,80);
+      if(f>20){
+        const dy=Math.min(50,f*2-40);
+        if(dy>0){ctx.beginPath();ctx.moveTo(W-115,136);ctx.lineTo(W-118,136+dy);ctx.strokeStyle='rgba(124,58,237,0.9)';ctx.lineWidth=3;ctx.stroke();}
+      }
+      f++;if(f<90)rafs.fi=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawFoilResult(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    G(ctx,W,H);
+    tile(ctx,70,70,240,130);
+    drawFoilLeaf(ctx,190,130,2.2,0,'result');
+    lbl(ctx,90,230,'After iodine test','rgba(148,163,184,0.7)',12);
+    // legend
+    ctx.fillStyle='#2d0a6e';ctx.fillRect(W-160,80,16,16);lbl(ctx,W-138,93,'Blue-black → starch (had sunlight)','rgba(167,139,250,0.85)',11);
+    ctx.fillStyle='#92400e';ctx.fillRect(W-160,105,16,16);lbl(ctx,W-138,118,'Brown → no starch (foil covered)','rgba(180,120,60,0.85)',11);
+    lbl(ctx,W-160,150,'∴ Sunlight is needed','rgba(34,197,94,0.9)',13);
+    lbl(ctx,W-160,166,'   for photosynthesis!','rgba(34,197,94,0.9)',13);
+  },
+  animFoilResult(cvs){
+    stopR('fr');let f=0;
+    function fr2(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      G(ctx,W,H);
+      tile(ctx,70,70,240,130);
+      drawFoilLeaf(ctx,190,130,2.2,0,'result');
+      if(f>30){
+        const a=Math.min(1,(f-30)/20);
+        ctx.fillStyle=`rgba(45,10,110,${a*0.25})`;ctx.beginPath();ctx.ellipse(210,130,65,33,Math.PI/8*1.5,0,Math.PI,false);ctx.fill();
+        ctx.fillStyle=`rgba(167,139,250,${a})`;ctx.font='bold 14px Syne';ctx.fillText('Starch present!',90,232);
+        ctx.fillStyle=`rgba(180,120,60,${a})`;ctx.font='13px DM Sans';ctx.fillText('No starch here',90,250);
+      }
+      f++;if(f<80)rafs.fr=requestAnimationFrame(fr2);
+    }fr2();
+  },
+
+  // ----- ACT3 -----
+  drawVariLeaf(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    G(ctx,W,H);
+    drawVariegatedLeaf(ctx,W/2-80,H/2+10,2.6,'fresh');
+    lbl(ctx,W/2+70,H/2-30,'Variegated leaf','rgba(148,163,184,0.8)',13);
+    lbl(ctx,W/2+70,H/2-10,'Green = has chlorophyll','rgba(34,197,94,0.8)',11);
+    lbl(ctx,W/2+70,H/2+10,'White = no chlorophyll','rgba(203,213,225,0.8)',11);
+    // colour key
+    ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(W-170,H/2+60,8,0,Math.PI*2);ctx.fill();
+    lbl(ctx,W-155,H/2+65,'Chlorophyll present','rgba(34,197,94,0.7)',10);
+    ctx.fillStyle='#f1f5f9';ctx.beginPath();ctx.arc(W-170,H/2+80,8,0,Math.PI*2);ctx.fill();
+    lbl(ctx,W-155,H/2+85,'No chlorophyll','rgba(203,213,225,0.7)',10);
+  },
+  animVariLeaf(cvs){
+    stopR('vl');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      G(ctx,W,H);
+      drawVariegatedLeaf(ctx,W/2-80,H/2+10,2.6,'fresh');
+      if(f>20){
+        // tracing outline animation
+        const a=Math.min(1,(f-20)/30);
+        ctx.strokeStyle=`rgba(245,158,11,${a})`;ctx.lineWidth=2.5;ctx.setLineDash([6,4]);
+        ctx.save();ctx.translate(W/2-80,H/2+10);ctx.scale(2.6,2.6);
+        ctx.beginPath();ctx.ellipse(0,0,55,28,Math.PI/6,0,Math.PI*2);ctx.stroke();
+        ctx.restore();ctx.setLineDash([]);
+      }
+      if(f>45) lbl(ctx,W/2+70,H/2+35,'Tracing leaf patterns ✓','rgba(245,158,11,0.85)',12);
+      f++;if(f<80)rafs.vl=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawDark3(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    drawDarkRoom(ctx,W,H,0);
+    lbl(ctx,W/2-95,250,'Plant in dark — destarching leaves','rgba(148,163,184,0.7)',12);
+    // money plant indication
+    lbl(ctx,W/2-80,238,'(Money plant / Croton)','rgba(148,163,184,0.5)',10);
+  },
+  animDark3(cvs){
+    stopR('d3');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      drawDarkRoom(ctx,W,H,0);
+      ctx.fillStyle=`rgba(0,0,0,${Math.min(0.92,f*0.03)})`;ctx.fillRect(0,0,W,H);
+      if(f>40) lbl(ctx,W/2-80,250,'Existing starch used up…','rgba(245,158,11,0.85)',12);
+      f++;if(f<80)rafs.d3=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawSun3(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    drawSunScene(ctx,W,H,0.8);
+    drawVariegatedLeaf(ctx,W/2-70,H/2+20,2.4,'fresh');
+    lbl(ctx,W/2+80,H/2+0,'Same sunlight on all parts','rgba(245,158,11,0.75)',11);
+    lbl(ctx,W/2+80,H/2+18,'Green → can photosynthesise','rgba(34,197,94,0.85)',11);
+    lbl(ctx,W/2+80,H/2+36,'White → cannot (no chlorophyll)','rgba(203,213,225,0.7)',11);
+  },
+  animSun3(cvs){
+    stopR('s3');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      const intensity=Math.min(1,f/50);
+      drawSunScene(ctx,W,H,intensity);
+      drawVariegatedLeaf(ctx,W/2-70,H/2+20,2.4,'fresh');
+      if(f>40){
+        // glow only on green parts of variegated leaf
+        const a=(f-40)*0.02;
+        ctx.save();ctx.translate(W/2-70,H/2+20);ctx.scale(2.4,2.4);
+        ctx.fillStyle=`rgba(34,197,94,${Math.min(0.35,a)})`;
+        // approximate green areas
+        ctx.beginPath();ctx.ellipse(0,0,55,28,Math.PI/6,0,Math.PI*2);ctx.fill();
+        // un-glow white patches
+        ctx.fillStyle='#0a1420';
+        [[-15,-8,18,11],[10,5,16,10],[-5,10,12,8]].forEach(([px,py,rx,ry])=>{
+          ctx.beginPath();ctx.ellipse(px,py,rx,ry,Math.PI/8,0,Math.PI*2);ctx.fill();
+        });
+        ctx.restore();
+      }
+      if(f>55) lbl(ctx,W/2+80,H/2+36,'White parts = no glow → no photosynthesis','rgba(203,213,225,0.75)',11);
+      f++;if(f<90)rafs.s3=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawVarBleach(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    G(ctx,W,H);
+    // show both stages
+    // stage 1: in alcohol
+    beaker(ctx,60,80,130,140,'rgba(245,158,11,0.2)');
+    testTube(ctx,108,95,'rgba(245,158,11,0.45)');
+    drawVariegatedLeaf(ctx,130,148,1.4,'bleached');
+    lbl(ctx,65,245,'Alcohol bleaching (water bath)','rgba(148,163,184,0.7)',11);
+    bunsen(ctx,80,218,true,40);
+    // stage 2: on tile with iodine
+    tile(ctx,W/2+20,80,220,120);
+    drawVariegatedLeaf(ctx,W/2+130,135,2.0,'iodine');
+    iodineBottle(ctx,W-85,80);
+    lbl(ctx,W/2+30,225,'After iodine test','rgba(148,163,184,0.7)',11);
+  },
+  animVarBleach(cvs){
+    stopR('vb');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      G(ctx,W,H);
+      beaker(ctx,60,80,130,140,'rgba(245,158,11,0.25)');
+      bunsen(ctx,80,218,true,f);
+      testTube(ctx,108,95,'rgba(245,158,11,0.5)');
+      const leafState=f<40?'fresh':f<65?'bleached':'bleached';
+      drawVariegatedLeaf(ctx,130,148,1.4,leafState);
+      if(f>60){
+        tile(ctx,W/2+20,80,220,120);
+        const t=Math.min(1,(f-60)/25);
+        drawVariegatedLeaf(ctx,W/2+130,135,2.0,t>0.6?'iodine':'bleached');
+        iodineBottle(ctx,W-85,80);
+        if(f>75){
+          const dy=Math.min(45,(f-75)*2.5);
+          ctx.beginPath();ctx.moveTo(W-70,136);ctx.lineTo(W-73,136+dy);ctx.strokeStyle='rgba(124,58,237,0.9)';ctx.lineWidth=2.5;ctx.stroke();
+        }
+      }
+      f++;if(f<95)rafs.vb=requestAnimationFrame(fr);
+    }fr();
+  },
+
+  drawVarResult(cvs){
+    const ctx=C(cvs),W=cvs.width,H=cvs.height;
+    G(ctx,W,H);
+    tile(ctx,70,70,240,130);
+    drawVariegatedLeaf(ctx,190,132,2.5,'iodine');
+    lbl(ctx,80,230,'Iodine result','rgba(148,163,184,0.7)',12);
+    ctx.fillStyle='#2d0a6e';ctx.fillRect(W-180,80,16,16);lbl(ctx,W-158,93,'Blue-black → starch (had chlorophyll)','rgba(167,139,250,0.85)',11);
+    ctx.fillStyle='#92400e';ctx.fillRect(W-180,108,16,16);lbl(ctx,W-158,121,'Brown → no starch (no chlorophyll)','rgba(180,120,60,0.85)',11);
+    lbl(ctx,W-180,155,'∴ Chlorophyll is needed','rgba(34,197,94,0.9)',13);
+    lbl(ctx,W-180,172,'   for photosynthesis!','rgba(34,197,94,0.9)',13);
+  },
+  animVarResult(cvs){
+    stopR('vr');let f=0;
+    function fr(){
+      const ctx=C(cvs),W=cvs.width,H=cvs.height;
+      G(ctx,W,H);
+      tile(ctx,70,70,240,130);
+      drawVariegatedLeaf(ctx,190,132,2.5,'iodine');
+      if(f>25){
+        const a=Math.min(1,(f-25)/25);
+        ctx.fillStyle=`rgba(167,139,250,${a})`;ctx.font='bold 14px Syne';ctx.fillText('Pattern matches green patches exactly!',80,232);
+        ctx.fillStyle=`rgba(34,197,94,${a})`;ctx.font='13px DM Sans';ctx.fillText('Chlorophyll = essential for photosynthesis',80,250);
+      }
+      f++;if(f<80)rafs.vr=requestAnimationFrame(fr);
+    }fr();
+  }
+};
+
+// INIT
+renderAll();
+</script>
+</body>
+</html>
